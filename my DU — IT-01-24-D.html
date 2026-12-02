@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>my DU — IT-01-24-D</title>
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--line:#2e3a78;--mut:#98a2d6;--ac:#3b82f6;--bad:#ef5b4d;--ok:#22c55e}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#16205e,#0c1130 45%,#2a1b63);color:#eef0ff;min-height:100vh}
+.w{max-width:600px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 110px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:18px 0 8px}
+.mut{color:var(--mut);font-size:13px}
+.card{background:rgba(20,26,64,.85);border:1px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px}
+.now{background:linear-gradient(135deg,#3b82f6,#2f5ec4);border:0}
+.sub{display:flex;gap:12px;align-items:center;cursor:pointer}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:20px;flex:none}
+input,select,button{font:inherit;color:#eef0ff;background:#0b0f2c;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+button{background:var(--ac);border:0;cursor:pointer;font-weight:600}button.g{background:#0b0f2c;border:1px solid var(--line)}
+.l{max-width:380px;margin:12vh auto}.l input{width:100%;margin:6px 0}.l button{width:100%;margin-top:8px}
+.err{color:var(--bad);min-height:20px;font-size:14px}.by{text-align:center;margin-top:16px;font-size:12px;color:var(--mut);opacity:0;animation:fi 1.2s .3s forwards}@keyframes fi{to{opacity:.8}}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 3px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{color:var(--mut);font-weight:600}
+td input{width:52px;padding:6px}textarea{width:100%;font:inherit;color:#eef0ff;background:#0b0f2c;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.ch{display:inline-block;border:1.5px solid var(--mut);color:var(--mut);border-radius:99px;padding:3px 9px;font-weight:700;font-size:13px;white-space:nowrap}
+.ch.r{border-color:var(--bad);color:var(--bad)}.ch.o{border-color:var(--ok);color:var(--ok)}
+.ch.f{background:var(--bad);color:#fff;border-color:var(--bad)}.ch.f.o{background:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid .card{margin:0;cursor:pointer;text-align:left}
+.t{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input,.row select{flex:1;min-width:120px}
+.xs{overflow-x:auto}
+.ring{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring b{width:80px;height:80px;border-radius:50%;background:#10163d;display:grid;place-items:center;font-size:26px;color:var(--ok)}
+.nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:576px;margin:auto;display:flex;background:rgba(30,40,90,.92);border:1px solid var(--line);border-radius:30px;padding:6px;backdrop-filter:blur(10px)}
+.nav button{flex:1;background:none;border-radius:22px;padding:8px 2px;font-size:11px;color:var(--mut);font-weight:500}.nav button span{display:block;font-size:20px}
+.nav button.on{background:#1d3a8a;color:#6fa3ff}
+.st{padding:6px 10px;border-radius:99px;font-size:12px;border:0}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const NAMES=["Baxodirov Azamat Akmal oʻgʻli","Baxramov Ulugʻbek Alisher oʻgʻli","Boboxujayev Kamron Toʻiqin oʻgʻli","Ilashov Karimjon Sobirjon oʻgʻli","Korjayev Grigoriy Maksimovich","Muxamadjanov Damirbek Anuarbek oʻgʻli","Najotbekov Shokirbek Davronbek oʻgʻli","Nazirov Jaloliddin Nizomjonovich","Raximxonov Anvarxon Axmadxon oʻgʻli","Rustamov Shohruxxon Suxrob oʻgʻli","Rustamxoʻjayev Saidkamol Davronovich","Saydumarov Jamolxoʻja Asatulla oʻgʻli","Shomahsudov Biloliddin Fahriddin oʻgʻli","Sultonqulov Qurbonbek Davronbek oʻgʻli","Usmanov Abdulloh Ulugʻbek oʻgʻli"];
+const login=n=>n.split(" ")[0].toLowerCase().replace(/[ʻ’']/g,"");
+const SUBJ=[
+{n:"Sun’iy intellekt",h:150,c:"#2d4fa3",e:"📖",t:["Neyron tarmoq nazariyasi: referat","Laboratoriya 1: qidiruv algoritmlari","Mini-loyiha: chatbot yaratish"]},
+{n:"Katta ma’lumotlar (Big Data)",h:150,c:"#5b3fc0",e:"</>",t:["Hadoop arxitekturasi: taqdimot","Laboratoriya 2: MapReduce misoli","Dataset tahlili (CSV, 10 000 qator)"]},
+{n:"Axborot texnologiyalari sohasida mashinani o‘rganish (Machine Learning)",h:120,c:"#1f7a5a",e:"🌐",t:["Chiziqli regressiya: amaliy ish","Klassifikatsiya modeli (Iris dataset)","Model aniqligini baholash hisoboti"]},
+{n:"Mobil ilovalarini ishlab chiqish",h:100,c:"#a5521a",e:"📱",t:["UI maket (Figma) tayyorlash","Todo-ilova yaratish","API bilan ishlovchi ilova"]},
+{n:"Platforma texnologiyalari",h:150,c:"#a02a62",e:"⚗️",t:["Docker konteyner yaratish","Bulutli platformalar taqqoslash","CI/CD pipeline sozlash"]},
+{n:"Web dizayn va CMS platformalar bilan ishlash",h:150,c:"#2d4fa3",e:"🎨",t:["Landing page dizayni","WordPress sayt o‘rnatish","CMS uchun maxsus tema"],opt:1}];
+const DT=[[0,"Основы ИИ",[["Что такое машинное обучение?",["Раздел ИИ, где модель учится на данных","Язык программирования","Тип процессора"],0],["Что такое нейрон в нейросети?",["Математическая функция","Жёсткий диск","Монитор"],0]]],[1,"Big Data",[["Что означает буква V в 3V Big Data?",["Volume, Velocity, Variety","Video, Voice, View","Vector, Virus, Vault"],0],["Какая система хранит данные в Hadoop?",["HDFS","FAT32","NTFS"],0]]],[2,"Machine Learning",[["Какая задача относится к классификации?",["Спам или не спам","Прогноз цены","Сжатие файла"],0],["Что такое переобучение?",["Модель плохо работает на новых данных","Модель обучается слишком быстро","Мало данных для обучения"],0]]],[3,"Мобильные приложения",[["Какой язык основной для iOS?",["Swift","PHP","COBOL"],0],["Какой фреймворк работает на Android и iOS?",["Flutter","Excel","Photoshop"],0]]],[4,"Платформы",[["Для чего нужен Docker?",["Для запуска приложений в контейнерах","Для рисования","Для печати"],0],["Что означает CI/CD?",["Непрерывная интеграция и доставка","Центральный интернет-диск","Код и дизайн"],0]]],[5,"Web дизайн и CMS",[["Что такое CMS?",["Система управления контентом","Язык разметки","Видеокарта"],0],["Самая популярная CMS в мире?",["WordPress","Notepad","Paint"],0]]]].map((x,i)=>({id:i+1,s:x[0],title:x[1],qs:x[2].map(q=>({q:q[0],o:q[1],a:q[2]}))}));
+const Y=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const DV=[[0,"Нейронные сети","Введение в нейросети","neural networks introduction"],[0,"Поиск","Алгоритмы поиска в ИИ","AI search algorithms"],[1,"Hadoop","Архитектура Hadoop","Hadoop architecture explained"],[1,"MapReduce","Как работает MapReduce","MapReduce explained"],[2,"Регрессия","Линейная регрессия","linear regression explained"],[2,"Классификация","Классификация в sklearn","scikit-learn classification tutorial"],[3,"Flutter","Первое приложение на Flutter","Flutter tutorial for beginners"],[4,"Docker","Docker для начинающих","Docker tutorial for beginners"],[4,"CI/CD","Что такое CI/CD","CI/CD explained"],[5,"WordPress","Установка WordPress","WordPress tutorial beginners"],[5,"Дизайн","Основы веб-дизайна","web design basics"]].map(x=>({s:x[0],topic:x[1],title:x[2],url:Y(x[3])}));
+let mem={};
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch(x){}return mem[k]||d};
+const sv=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}};
+let G=ld("g2",{}),SES=ld("a2",[]),TK=ld("t2",null)||SUBJ.map(s=>s.t.map((x,i)=>({t:x,d:"2026-11-"+(20+i*3)}))),me=ld("me2",null),tab="h",sel=null,os=null,ps=0,TS=ld("ts2",null)||DT,VD=ld("vd2",null)||DV,RS=ld("rs2",{}),ts=null,ans={},rv=null,res=null;
+const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=q=>document.querySelector(q),A=$("#app");
+const R=(s,i)=>((G[s]||{})[i])||{};
+const tot=(s,i)=>{const r=R(s,i);return r.f===undefined||r.f===""?0:(+r.p||0)+(+r.f||0)};
+const ch=(v,m)=>{const emp=v===undefined||v==="";if(!m)return `<span class="ch">${emp?"—":v}</span>`;const c=emp?"":(v/m>=.6?"o":"r");return `<span class="ch ${c}">${emp?"—":v}/${m}</span>`};
+const tc=(s,i)=>{const v=tot(s,i);return `<span class="ch f ${v>=56?"o":""}">${v}/100</span>`};
+const fd=d=>d.slice(8)+"."+d.slice(5,7);
+const hrs=i=>{let n=0,r=0;SES.forEach(s=>{if(s.m[i]==="n")n+=2;if(s.m[i]==="r")r+=2});return{n,r}};
+const isT=()=>me&&me.role==="t";
+function doLogin(){const u=$("#u").value.trim().toLowerCase(),p=$("#p").value;
+if(u==="root"&&p==="admin")me={role:"t",name:"O‘qituvchi"};
+else{const i=NAMES.findIndex(n=>login(n)===u);if(i>=0&&p==="12345")me={role:"s",id:i,name:NAMES[i]};else{$("#er").textContent="Неверный логин или пароль (проверь раскладку RU/EN)";return}}
+sv("me2",me);tab="h";draw()}
+function out(){me=null;sv("me2",null);draw()}
+function go(t){tab=t;sel=null;os=null;ts=null;rv=null;res=null;ans={};draw()}
+function draw(){if(!me){A.innerHTML=`<div class="card l"><h1>my DU</h1><p class="mut">Информационная система студентов · IT-01-24-D · 5-семестр</p><input id="u" placeholder="Логин" autocapitalize="none" autocomplete="username"><input id="p" type="password" placeholder="Пароль" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="err" id="er"></div><button onclick="doLogin()">Войти</button><div class="by">Saydumarov J project</div></div>`;$("#p").onkeydown=x=>{if(x.key==="Enter")doLogin()};return}
+const nm=isT()?"Преподаватель":me.name.split(" ")[1];
+const body={h:home,s:subs,p:perf,a:att,v:all,k:tasks,t:tests,m:videos}[tab]();
+const N=[["h","🏠","Главная"],["s","📖","Предметы"],["p","🎓","Оценки"],["a","📅","Посещ."],["t","🧪","Тесты"],["m","🎬","Видео"]];
+A.innerHTML=`<div class="top"><div><div class="mut">Добро пожаловать</div><h1>${e(nm)}</h1></div><button class="g" onclick="out()">Выйти</button></div>`+body+`<div class="nav">${N.map(n=>`<button class="${tab===n[0]||(tab==="k"&&n[0]==="v")?"on":""}" onclick="go('${n[0]}')"><span>${n[1]}</span>${n[2]}</button>`).join("")}</div>`}
+const SV=[["s","📖","Предметы","Список предметов"],["p","🎓","Успеваемость","Оценки и баллы"],["a","📅","Посещаемость","Часы и пропуски"],["k","📝","Задания","Сроки и оценки"],["t","🧪","Тесты","Проверь знания"],["m","🎬","Видеоуроки","По темам"]];
+function sgrid(){return `<div class="grid">${SV.map(x=>`<div class="card" onclick="go('${x[0]}')"><div style="font-size:26px">${x[1]}</div><b>${x[2]}</b><div class="mut">${x[3]}</div></div>`).join("")}</div>`}
+function home(){return `<div class="card now"><div style="font-size:12px;font-weight:700">СЕГОДНЯ · 17-НОЯБРЬ, ВТОРНИК</div><h2 style="margin:6px 0 10px">Сейчас · 13:00</h2><div class="card sub" style="background:rgba(255,255,255,.18);border:0;margin:0" onclick="go('s')"><div class="ic" style="background:rgba(255,255,255,.25)">📖</div><div><b>Web dizayn va CMS platformalar…</b><div class="mut" style="color:#e6eeff">DUSTBOYEV A. A. · 215 · 13:00–14:20</div></div></div></div><h2>Сервисы</h2>`+sgrid()}
+function all(){return `<h2>Все сервисы</h2><div class="mut">Учебный процесс</div><div style="height:8px"></div>`+sgrid()}
+function back(f){return `<button class="g" onclick="${f||"sel=null"};draw()">← Назад</button>`}
+function subs(){if(sel===null)return `<h1 style="margin-bottom:12px">Предметы</h1>`+SUBJ.map((s,i)=>`<div class="card sub" onclick="sel=${i};draw()"><div class="ic" style="background:${s.c}">${s.e}</div><div style="flex:1"><b>${e(s.n)}</b><div class="mut">${s.opt?"Выборочные":"Обязательные"} · ${s.h} часов · 5 кредитов</div></div>${isT()?"":tc(i,me.id)}</div>`).join("");
+const s=SUBJ[sel];return back()+`<h2>${e(s.n)}</h2>`+(isT()?gt(sel):`<div class="card">Ваш балл: ${tc(sel,me.id)}</div>`)+tl(sel)+(isT()?`<div class="row"><input id="nt" placeholder="Новое задание"><input id="nd" type="date"><button onclick="at()">Добавить</button></div>`:"")}
+function tl(i){const t=TK[i]||[];return `<h2>Задания</h2><div class="card">${t.map((x,j)=>`<div class="t"><span>${e(x.t)}</span><span class="mut">${e(x.d)}${isT()?` <a href="#" onclick="dt(${i},${j});return false" style="color:var(--bad)">✕</a>`:""}</span></div>`).join("")||"<div class='mut'>Заданий нет</div>"}</div>`}
+function tasks(){return `<h1>Задания</h1>`+SUBJ.map((s,i)=>`<h2 style="font-size:15px">${e(s.n)}</h2>`+tl(i)).join("")}
+function gt(i){return `<div class="card xs"><table><tr><th>№</th><th>Студент</th><th>Тек.</th><th>Пром./60</th><th>Итог/40</th><th>Общий</th></tr>${NAMES.map((n,j)=>{const r=R(i,j);return `<tr><td>${j+1}</td><td>${e(n)}</td>${["t","p","f"].map(k=>`<td><input type="number" min="0" max="${k==="p"?60:k==="f"?40:100}" value="${r[k]??""}" onchange="sg(${i},${j},'${k}',this.value)"></td>`).join("")}<td id="T${j}">${tc(i,j)}</td></tr>`}).join("")}</table></div>`}
+function sg(i,j,k,v){const m=k==="p"?60:k==="f"?40:100;v=v===""?"":Math.max(0,Math.min(m,+v));G[i]=G[i]||{};G[i][j]=G[i][j]||{};G[i][j][k]=v;sv("g2",G);$("#T"+j).innerHTML=tc(i,j)}
+function at(){const t=$("#nt").value.trim();if(!t)return;TK[sel].push({t,d:$("#nd").value||"—"});sv("t2",TK);draw()}
+function dt(i,j){TK[i].splice(j,1);sv("t2",TK);draw()}
+function perf(){if(isT())return `<h1>Успеваемость</h1><select style="width:100%;margin:10px 0" onchange="ps=+this.value;draw()">${SUBJ.map((s,i)=>`<option value="${i}" ${i==ps?"selected":""}>${e(s.n)}</option>`).join("")}</select>`+gt(ps);
+return `<h1>Успеваемость</h1><h2>5-семестр</h2><div class="card xs"><table><tr><th>Предметы</th><th>Тек.</th><th>Пром.</th><th>Итог.</th><th>Общий</th></tr>${SUBJ.map((s,i)=>{const r=R(i,me.id);return `<tr><td>${e(s.n.length>26?s.n.slice(0,24)+"…":s.n)}</td><td>${ch(r.t)}</td><td>${ch(r.p,60)}</td><td>${ch(r.f,40)}</td><td>${tc(i,me.id)}</td></tr>`}).join("")}</table></div>`}
+const SL={"":["Был","#1b2a5e"],n:["Без причины","#7a2a24"],r:["Причина","#7a5a10"]};
+function att(){if(isT()){if(os!==null){const s=SES.find(x=>x.id===os);return back("os=null")+`<h2>${e(SUBJ[s.s].n)}</h2><div class="mut">${fd(s.d)} · ${s.ty} · 2 часа</div><div class="card" style="margin-top:10px">${NAMES.map((n,j)=>{const st=s.m[j]||"";return `<div class="t"><span>${j+1}. ${e(n)}</span><button class="st" style="background:${SL[st][1]}" onclick="tg(${j})">${SL[st][0]}</button></div>`}).join("")}</div>`}
+const td=new Date().toISOString().slice(0,10);
+return `<h1>Посещаемость</h1><h2>Новое занятие</h2><div class="card"><div class="row"><select id="as">${SUBJ.map((s,i)=>`<option value="${i}">${e(s.n.slice(0,30))}</option>`).join("")}</select><select id="aty"><option>Лекция</option><option>Практика</option></select><input id="ad" type="date" value="${td}"><button onclick="ns()">Создать</button></div></div><h2>Занятия</h2>`+(SES.slice().reverse().map(s=>`<div class="card sub" onclick="os=${s.id};draw()"><div class="ic" style="background:#1b2a5e;font-size:14px">${fd(s.d)}</div><div><b>${e(SUBJ[s.s].n)}</b><div class="mut">${s.ty} · пропусков: ${Object.keys(s.m).filter(k=>s.m[k]).length}</div></div></div>`).join("")||"<div class='mut'>Пока нет занятий</div>")}
+const h=hrs(me.id),tt=h.n+h.r;
+return `<h1>Посещаемость</h1><div class="mut">5-семестр</div><div class="card sub" style="cursor:default;margin-top:12px"><div class="ring" style="background:conic-gradient(var(--ok) ${Math.min(tt/36,1)*360}deg,#1b2038 0)"><b>${tt}</b></div><div style="flex:1"><div class="t"><span>Итого</span><b>${tt} часов</b></div><div class="t"><span>Причина</span><b>${h.r} часов</b></div><div class="t"><span>Без причины</span><b>${h.n} часов</b></div></div></div><div class="card mut">Если пропуски без уважительной причины превысят 36 часов, есть риск отчисления с предмета.</div>`+SES.slice().reverse().filter(s=>s.m[me.id]).map(s=>`<div class="card sub" style="cursor:default"><div class="ic" style="background:#1b2038;font-size:14px">${fd(s.d)}</div><div style="flex:1"><b>${e(SUBJ[s.s].n)}</b><div class="mut">${s.ty} · 2 часа</div></div><span class="st" style="background:${SL[s.m[me.id]][1]}">${SL[s.m[me.id]][0]}</span></div>`).join("")}
+function ns(){SES.push({id:Date.now(),s:+$("#as").value,d:$("#ad").value,ty:$("#aty").value,m:{}});sv("a2",SES);os=SES[SES.length-1].id;draw()}
+function tg(j){const s=SES.find(x=>x.id===os),c=s.m[j]||"";s.m[j]=c===""?"n":c==="n"?"r":"";sv("a2",SES);draw()}
+const sopt=()=>SUBJ.map((s,i)=>`<option value="${i}">${e(s.n.slice(0,34))}</option>`).join("");
+function tests(){
+if(isT()){
+if(rv!==null){const t=TS.find(x=>x.id===rv);return back("rv=null")+`<h2>${e(t.title)}</h2><div class="card">${NAMES.map((n,j)=>{const r=RS[t.id+"_"+j];return `<div class="t"><span>${j+1}. ${e(n)}</span><span class="ch ${r===undefined?"":r/t.qs.length>=.6?"o":"r"}">${r===undefined?"—":r+"/"+t.qs.length}</span></div>`}).join("")}</div>`}
+return `<h1>Тесты</h1>`+TS.map(t=>`<div class="card sub" onclick="rv=${t.id};draw()"><div class="ic" style="background:${SUBJ[t.s].c}">📝</div><div style="flex:1"><b>${e(t.title)}</b><div class="mut">${e(SUBJ[t.s].n.slice(0,28))} · ${t.qs.length} вопр. · нажми для результатов</div></div><a href="#" onclick="event.stopPropagation();dtest(${t.id});return false" style="color:var(--bad)">✕</a></div>`).join("")+`<h2>Новый тест</h2><div class="card"><select id="tsb" style="width:100%;margin-bottom:8px">${sopt()}</select><input id="tn" placeholder="Название теста" style="width:100%;margin-bottom:8px"><textarea id="tq" rows="5" placeholder="Каждый вопрос с новой строки:\nВопрос|вариант 1|вариант 2|вариант 3|номер правильного\nПример: 2+2?|3|4|5|2"></textarea><div class="err" id="te"></div><button onclick="addt()">Создать тест</button></div>`}
+if(ts!==null){const t=TS.find(x=>x.id===ts);
+if(res!==null)return back("ts=null;res=null")+`<h2>${e(t.title)}</h2><div class="card">Результат: <span class="ch f ${res/t.qs.length>=.6?"o":""}">${res}/${t.qs.length}</span></div>`;
+return back("ts=null;ans={}")+`<h2>${e(t.title)}</h2>`+t.qs.map((q,i)=>`<div class="card"><b>${i+1}. ${e(q.q)}</b>${q.o.map((o,k)=>`<label class="t" style="cursor:pointer"><span>${e(o)}</span><input type="radio" name="q${i}" onchange="ans[${i}]=${k}"></label>`).join("")}</div>`).join("")+`<button style="width:100%" onclick="fin()">Завершить</button>`}
+return `<h1>Тесты</h1><div style="height:10px"></div>`+TS.map(t=>{const r=RS[t.id+"_"+me.id];return `<div class="card sub" onclick="ts=${t.id};ans={};res=null;draw()"><div class="ic" style="background:${SUBJ[t.s].c}">📝</div><div style="flex:1"><b>${e(t.title)}</b><div class="mut">${e(SUBJ[t.s].n.slice(0,28))} · ${t.qs.length} вопр.</div></div>${r===undefined?"":`<span class="ch ${r/t.qs.length>=.6?"o":"r"}">${r}/${t.qs.length}</span>`}</div>`}).join("")}
+function fin(){const t=TS.find(x=>x.id===ts);let s=0;t.qs.forEach((q,i)=>{if(ans[i]===q.a)s++});const k=ts+"_"+me.id;RS[k]=Math.max(RS[k]??0,s);sv("rs2",RS);res=s;draw()}
+function dtest(id){TS=TS.filter(x=>x.id!==id);sv("ts2",TS);draw()}
+function addt(){const ti=$("#tn").value.trim(),qs=[];$("#tq").value.split("\n").forEach(l=>{const p=l.split("|").map(x=>x.trim());if(p.length<4)return;const a=+p[p.length-1]-1,o=p.slice(1,-1);if(p[0]&&a>=0&&a<o.length)qs.push({q:p[0],o,a})});
+if(!ti||!qs.length){$("#te").textContent="Введи название и хотя бы 1 вопрос в формате: Вопрос|вар1|вар2|номер правильного";return}
+TS.push({id:Date.now(),s:+$("#tsb").value,title:ti,qs});sv("ts2",TS);draw()}
+function videos(){let h=`<h1>Видеоуроки</h1>`;
+SUBJ.forEach((s,i)=>{const l=VD.filter(v=>v.s===i);if(!l.length)return;h+=`<h2 style="font-size:15px">${e(s.n)}</h2><div class="card">`+l.map(v=>`<div class="t"><span><b>${e(v.topic)}</b><br>${e(v.title)}</span><span><a href="${e(v.url)}" target="_blank" rel="noopener" style="color:#6fa3ff">▶ Смотреть</a>${isT()?` <a href="#" onclick="dv(${VD.indexOf(v)});return false" style="color:var(--bad)">✕</a>`:""}</span></div>`).join("")+`</div>`});
+if(isT())h+=`<h2>Добавить видеоурок</h2><div class="card"><select id="vs" style="width:100%;margin-bottom:8px">${sopt()}</select><input id="vt" placeholder="Тема" style="width:100%;margin-bottom:8px"><input id="vn" placeholder="Название урока" style="width:100%;margin-bottom:8px"><input id="vu" placeholder="Ссылка (https://youtube.com/...)" style="width:100%;margin-bottom:8px"><div class="err" id="ve"></div><button onclick="addv()">Добавить</button></div>`;
+return h}
+function dv(i){VD.splice(i,1);sv("vd2",VD);draw()}
+function addv(){const t=$("#vt").value.trim(),n=$("#vn").value.trim(),u=$("#vu").value.trim();if(!t||!n||!/^https?:\/\//i.test(u)){$("#ve").textContent="Заполни все поля, ссылка должна начинаться с https://";return}VD.push({s:+$("#vs").value,topic:t,title:n,url:u});sv("vd2",VD);draw()}
+draw();
+</script></body></html>
